@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Organization Dashboard – Volunteer Connect</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background-color: #4CAF50;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      z-index: 1000;
+    }
+
+    .navbar a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 12px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .navbar a:hover {
+      background-color: #45a049;
+      border-radius: 5px;
+    }
+
+    .logout-btn {
+      background-color: #e74c3c;
+      padding: 8px 15px;
+      border-radius: 5px;
+    }
+    .logout-btn:hover { background-color: #c0392b; }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 100px auto 30px auto;
+    }
+
+    .click-boxes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px,1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .click-box {
+      background-color: white;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .click-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .click-box h3 {
+      color: #4CAF50;
+      font-size: 22px;
+      margin-bottom: 5px;
+    }
+    .click-box p {
+      color: #555;
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .section {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin-bottom: 30px;
+      display: none;
+    }
+    .section.active { display: block; }
+
+    .section h2 {
+      margin-top: 0;
+      color: #4CAF50;
+      border-left: 5px solid #4CAF50;
+      padding-left: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+    tr:hover { background-color: #f1f1f1; }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 5px;
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      margin: 5px 3px;
+    }
+
+    .btn-add { background-color: #4CAF50; }
+    .btn-edit { background-color: #3498db; }
+    .btn-delete { background-color: #e74c3c; border: none; cursor: pointer; }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background:white;
+      margin:10% auto;
+      padding:20px;
+      border-radius:10px;
+      max-width:500px;
+      position:relative;
+    }
+    .modal .close {
+      position:absolute;
+      top:10px;
+      right:15px;
+      font-size:22px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="navbar">
+    <div>
+      <a href="{{ url_for('organization.dashboard') }}">🏠 Dashboard</a>
+      <a href="{{ url_for('opportunity.add_opportunity') }}">➕ Add Opportunity</a>
+      <a href="{{ url_for('opportunity.list_opportunities') }}">📋 View Opportunities</a>
+    </div>
+    <div>
+      <span>👋 Welcome, {{ organization.orgname or 'Organization Admin' }}</span>
+      <a href="{{ url_for('auth.logout') }}" class="logout-btn">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="click-boxes">
+      <div class="click-box" onclick="toggleSection('orgInfo')">
+        <h3>🏢 Organization Info</h3>
+        <p>View, edit, or create your profile</p>
+      </div>
+      <div class="click-box" onclick="toggleSection('opportunities')">
+        <h3>📋 Opportunities</h3>
+        <p>Manage your volunteer listings</p>
+      </div>
+      <div class="click-box" onclick="toggleSection('signups')">
+        <h3>🙋 Volunteer Signups</h3>
+        <p>View volunteers who signed up</p>
+      </div>
+    </div>
+
+   <div id="orgInfo" class="section active">
+      <h2>🏢 My Organization Info</h2>
+      {% if organization %}
+        <p><strong>Organization Name:</strong> {{ organization.orgname }}</p>
+        <p><strong>Contact Name:</strong> {{ organization.contactname or '—' }}</p>
+        <p><strong>Email:</strong> {{ organization.contactemail or '—' }}</p>
+        <p><strong>Phone:</strong> {{ organization.contactphone or '—' }}</p>
+        <p><strong>Address:</strong> {{ organization.address or '—' }}</p>
+
+
+        <a href="{{ url_for('organization.edit', org_id=organization.orgid) }}" class="btn btn-edit">✏️ Edit</a>
+        <form action="{{ url_for('organization.delete', org_id=organization.orgid) }}" method="POST" style="display:inline;">
+          <button type="submit" class="btn btn-delete" onclick="return confirm('Delete organization profile?')">🗑️ Delete</button>
+        </form>
+      {% else %}
+        <p style="color:red;">Organization info missing. Please create your profile.</p>
+        <a href="{{ url_for('organization.add') }}" class="btn btn-add">➕ Create Profile</a>
+      {% endif %}
+    </div>
+
+    <!-- Opportunities -->
+    <div id="opportunities" class="section">
+      <h2>📋 Opportunities Created</h2>
+      <a href="{{ url_for('opportunity.add_opportunity') }}" class="btn btn-add">➕ Add New Opportunity</a>
+      <table>
+        <tr>
+          <th>Title</th><th>Start</th><th>End</th><th>Location</th><th>Status</th><th>Actions</th>
+        </tr>
+        {% for opp in opportunities %}
+        <tr>
+          <td>{{ opp.title }}</td>
+          <td>{{ opp.startdate }}</td>
+          <td>{{ opp.enddate }}</td>
+          <td>{{ opp.location }}</td>
+          <td>{{ opp.status }}</td>
+          <td>
+            <a href="{{ url_for('opportunity.edit_opportunity', opportunity_id=opp.opportunityid) }}" class="btn btn-edit">✏️ Edit</a>
+            <form action="{{ url_for('opportunity.delete_opportunity', opportunity_id=opp.opportunityid) }}" method="POST" style="display:inline;">
+              <button type="submit" class="btn btn-delete" onclick="return confirm('Delete this opportunity?')">🗑️ Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;">No opportunities yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+
+    <!-- Volunteer Signups -->
+    <div id="signups" class="section">
+      <h2>🙋 Volunteer Signups</h2>
+      <table>
+        <tr>
+          <th>Opportunity</th>
+          <th>Volunteer</th>
+          <th>Status</th>
+          <th>Signup Date</th>
+          <th>Actions</th>
+        </tr>
+        {% for signup in signups %}
+        <tr>
+          <td>{{ signup.title }}</td>
+          <td>{{ signup.volunteer_name }}</td>
+          <td>{{ signup.status }}</td>
+          <td>{{ signup.signupdate }}</td>
+          <td>
+            <a href="{{ url_for('organization.view_volunteer', volunteer_id=signup.volunteerid) }}" class="btn btn-add">👤 View</a>
+
+            <form action="{{ url_for('organization.update_signup_status') }}" method="POST" style="display:inline;">
+              <input type="hidden" name="volunteerid" value="{{ signup.volunteerid }}">
+              <input type="hidden" name="opportunityid" value="{{ signup.opportunityid }}">
+              <select name="status" onchange="this.form.submit()">
+                <option value="pending" {% if signup.status=='pending' %}selected{% endif %}>Pending</option>
+                <option value="accepted" {% if signup.status=='accepted' %}selected{% endif %}>Accepted</option>
+                <option value="completed" {% if signup.status=='completed' %}selected{% endif %}>Completed</option>
+                <option value="cancelled" {% if signup.status=='cancelled' %}selected{% endif %}>Cancelled</option>
+              </select>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;">No signups yet.</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function toggleSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      const section = document.getElementById(id);
+      if (section) section.classList.add('active');
+      window.scrollTo({ top: section.offsetTop - 80, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html> 

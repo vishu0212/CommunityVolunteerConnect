@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Organization | Volunteer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e3f2fd, #e8f5e9);
+      min-height: 100vh;
+      padding-top: 60px;
+    }
+
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      max-width: 550px;
+      margin: auto;
+      background: #fff;
+    }
+
+    .card-header {
+      background: #2196f3;
+      color: white;
+      border-top-left-radius: 15px;
+      border-top-right-radius: 15px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-header h4 {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #37474f;
+    }
+
+    .form-control {
+      border-radius: 10px;
+      padding: 10px;
+      border: 1px solid #b0bec5;
+    }
+
+    .form-control:focus {
+      box-shadow: none;
+      border-color: #2196f3;
+    }
+
+    .btn-success {
+      background-color: #43a047;
+      border: none;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: background-color 0.3s;
+    }
+
+    .btn-success:hover {
+      background-color: #2e7d32;
+    }
+
+    .back-btn {
+      background: #ffffff;
+      color: #2196f3;
+      border: 2px solid #2196f3;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .back-btn:hover {
+      background: #2196f3;
+      color: white;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h4>✏️ Edit Organization Info</h4>
+      <a href="{{ url_for('organization.dashboard') }}" class="back-btn btn btn-sm">🏠 Dashboard</a>
+    </div>
+
+    <div class="card-body p-4">
+      <form method="POST">
+        <div class="mb-3">
+          <label class="form-label" for="orgname">Organization Name</label>
+          <input type="text" id="orgname" name="orgname" class="form-control" value="{{ organization.orgname }}" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="contactname">Contact Name</label>
+          <input type="text" id="contactname" name="contactname" class="form-control" value="{{ organization.contactname }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="contactemail">Contact Email</label>
+          <input type="email" id="contactemail" name="contactemail" class="form-control" value="{{ organization.contactemail }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="contactphone">Contact Phone</label>
+          <input type="text" id="contactphone" name="contactphone" class="form-control" value="{{ organization.contactphone }}">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="address">Address</label>
+          <textarea id="address" name="address" class="form-control" rows="3">{{ organization.address }}</textarea>
+        </div>
+
+        <div class="text-end">
+          <button type="submit" class="btn btn-success px-4">💾 Update Organization</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

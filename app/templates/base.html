@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Volunteer Connect{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f7f9fb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    .navbar {
+      background-color: #4CAF50;
+      padding: 10px 20px;
+    }
+    .navbar a {
+      color: white;
+      margin-right: 15px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .navbar a:hover {
+      text-decoration: underline;
+    }
+    .container {
+      padding-top: 70px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar fixed-top">
+    <a href="{{ url_for('home') }}">Home</a>
+    <a href="{{ url_for('organization.dashboard') }}">Dashboard</a>
+    {% if session.get('role') == 'organizationadmin' %}
+      <a href="{{ url_for('organization.add_opportunity') }}">Add Opportunity</a>
+    {% endif %}
+    {% if session.get('user_id') %}
+      <a href="{{ url_for('auth.logout') }}" class="float-end text-danger">Logout</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="float-end">Login</a>
+    {% endif %}
+  </nav>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} mt-3">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- 🔽 Page content from child templates goes here -->
+    {% block content %}{% endblock %}
+  </div>
+
+</body>
+</html>

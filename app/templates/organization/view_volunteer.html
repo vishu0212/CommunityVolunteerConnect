@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Volunteer Details – Volunteer Connect</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      padding: 30px;
+      color: #333;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      padding: 30px;
+      max-width: 600px;
+      margin: 40px auto;
+    }
+    h1 {
+      color: #4CAF50;
+      text-align: center;
+      border-bottom: 2px solid #4CAF50;
+      padding-bottom: 10px;
+    }
+    p {
+      margin: 8px 0;
+    }
+    .list {
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      background: #4CAF50;
+      color: white;
+      text-decoration: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .btn:hover {
+      background: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>👤 Volunteer Details</h1>
+
+    <p><strong>Name:</strong> {{ volunteer.firstname }} {{ volunteer.lastname }}</p>
+    <p><strong>Email:</strong> {{ volunteer.email }}</p>
+    <p><strong>Phone:</strong> {{ volunteer.phone or '—' }}</p>
+    <p><strong>Address:</strong> {{ volunteer.address or '—' }}</p>
+
+    <h3>💡 Skills</h3>
+    <div class="list">
+      {% if skills %}
+        {% for skill in skills %}
+          • {{ skill }}<br>
+        {% endfor %}
+      {% else %}
+        No skills listed.
+      {% endif %}
+    </div>
+
+    <h3>🎯 Interests</h3>
+    <div class="list">
+      {% if interests %}
+        {% for interest in interests %}
+          • {{ interest }}<br>
+        {% endfor %}
+      {% else %}
+        No interests listed.
+      {% endif %}
+    </div>
+
+    <a href="{{ url_for('organization.dashboard') }}" class="btn">⬅ Back to Dashboard</a>
+  </div>
+</body>
+</html>

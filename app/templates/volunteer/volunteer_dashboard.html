@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Volunteer Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .navbar { background-color: #2c3e50; }
+    .navbar-brand { color: #ecf0f1 !important; font-weight: 600; }
+    .dashboard-header {
+      background: linear-gradient(135deg, #34495e, #2c3e50);
+      color: #fff;
+      border-radius: 10px;
+      padding: 25px;
+      text-align: center;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    .section-nav { text-align: center; margin-bottom: 25px; }
+    .section-nav .btn { margin: 5px; border-radius: 30px; font-weight: 600; }
+    .section-card { display: none; background: #fff; border-radius: 12px; padding: 25px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08); margin-bottom: 30px; }
+    .section-card.visible { display: block; animation: fadeIn 0.5s ease; }
+    @keyframes fadeIn { from {opacity: 0; transform: translateY(15px);} to {opacity: 1; transform: translateY(0);} }
+    .table-hover tbody tr:hover { background-color: #f2f4f7; }
+    .search-box { max-width: 350px; margin-bottom: 10px; }
+    .modal-header { background-color: #2c3e50; color: white; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="#"><i class="fas fa-hands-helping"></i> Volunteer Dashboard</a>
+    <div class="collapse navbar-collapse justify-content-end">
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </a>
+    </div>
+  </div>
+</nav>
+
+  <!-- Section Navigation -->
+  <div class="section-nav">
+    <button class="btn btn-primary" data-target="profile"><i class="fas fa-user"></i> My Profile</button>
+    <button class="btn btn-success" data-target="opportunities"><i class="fas fa-hand-holding-heart"></i> Opportunities</button>
+    <button class="btn btn-warning" data-target="activities"><i class="fas fa-list-check"></i> My Activities</button>
+    <button class="btn btn-info" data-target="volunteers"><i class="fas fa-users"></i> Volunteers</button>
+  </div>
+
+
+
+
+
+
+<div class="container">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h2>Welcome, {{ volunteer.firstname }} {{ volunteer.lastname }}!</h2>
+    <p>Track your impact, explore opportunities, and connect with others.</p>
+  </div>
+
+  <!-- Profile Section -->
+  <div id="profile" class="section-card visible">
+    <h4><i class="fas fa-id-badge"></i> My Profile</h4>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <p><strong>Email:</strong> {{ volunteer.email }}</p>
+        <p><strong>Phone:</strong> {{ volunteer.phone }}</p>
+        <p><strong>Address:</strong> {{ volunteer.address }}</p>
+      </div>
+      <div class="col-md-6">
+        <p><strong>Gender:</strong> {{ volunteer.gender }}</p>
+        <p><strong>Skill:</strong> {{ volunteer.skills[0] if volunteer.skills else 'None' }}</p>
+        <p><strong>Interest:</strong> {{ volunteer.interests[0] if volunteer.interests else 'None' }}</p>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+      <i class="fas fa-edit"></i> Edit Profile
+    </button>
+    <button class="btn btn-secondary mt-2" data-bs-toggle="modal" data-bs-target="#editSkillsModal">
+      <i class="fas fa-pen"></i> Edit Skills & Interests
+    </button>
+  </div>
+
+  <!-- Opportunities -->
+  <div id="opportunities" class="section-card">
+    <h4><i class="fas fa-hand-holding-heart"></i> Opportunities</h4>
+    <input type="text" id="searchOpportunity" class="form-control search-box" placeholder="Search opportunities...">
+
+    {% if opportunities %}
+    <table class="table table-hover mt-3">
+      <thead>
+        <tr><th>Title</th><th>Location</th><th>Start Date</th><th>End Date</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="opportunityTable">
+        {% for opp in opportunities %}
+        <tr>
+          <td>{{ opp.title }}</td>
+          <td>{{ opp.location }}</td>
+          <td>{{ opp.startdate }}</td>
+          <td>{{ opp.enddate }}</td>
+          <td>{{ opp.status }}</td>
+          <td>
+            <a href="{{ url_for('volunteer.signup_opportunity', id=opp.opportunityid) }}"
+               class="btn btn-success btn-sm">
+               <i class="fas fa-sign-in-alt"></i> Sign Up
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="mt-3">No open opportunities at the moment.</p>
+    {% endif %}
+  </div>
+
+  <!-- My Activities -->
+  <div id="activities" class="section-card">
+    <h4><i class="fas fa-list-check"></i> My Activities</h4>
+    {% if activities %}
+    <table class="table table-hover mt-3">
+      <thead><tr><th>Event</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for act in activities %}
+        <tr>
+          <td>{{ act.title }}</td>
+          <td>{{ act.status }}</td>
+          <td>{{ act.signupdate }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p>No recent activities.</p>
+    {% endif %}
+  </div>
+
+  <!-- Volunteers -->
+  <div id="volunteers" class="section-card">
+    <h4><i class="fas fa-users"></i> Volunteers</h4>
+    {% if volunteers %}
+    <table class="table table-hover mt-3">
+      <thead><tr><th>Name</th><th>Email</th><th>Skill</th><th>Interest</th></tr></thead>
+      <tbody>
+        {% for v in volunteers %}
+        <tr>
+          <td>{{ v.firstname }} {{ v.lastname }}</td>
+          <td>{{ v.email }}</td>
+          <td>{{ v.skills }}</td>
+          <td>{{ v.interests }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p>No volunteers found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('volunteer.update_profile', volunteer_id=volunteer.volunteerid) }}">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fas fa-user-edit"></i> Edit Profile</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2"><label>Phone</label>
+            <input type="text" class="form-control" name="phone" value="{{ volunteer.phone }}">
+          </div>
+          <div class="mb-2"><label>Address</label>
+            <input type="text" class="form-control" name="address" value="{{ volunteer.address }}">
+          </div>
+          <div class="mb-2"><label>Gender</label>
+            <select class="form-select" name="gender">
+              <option value="male" {% if volunteer.gender=='male' %}selected{% endif %}>Male</option>
+              <option value="female" {% if volunteer.gender=='female' %}selected{% endif %}>Female</option>
+              <option value="other" {% if volunteer.gender=='other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Skills & Interests Modal -->
+<div class="modal fade" id="editSkillsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('volunteer.update_skills_interests', volunteer_id=volunteer.volunteerid) }}">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="fas fa-lightbulb"></i> Edit Skills & Interests</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label"><strong>Skill</strong></label>
+            <input type="text" class="form-control" name="skill"
+                   value="{{ volunteer.skills[0] if volunteer.skills else '' }}"
+                   placeholder="Enter your main skill">
+          </div>
+          <div class="mb-3">
+            <label class="form-label"><strong>Interest</strong></label>
+            <input type="text" class="form-control" name="interest"
+                   value="{{ volunteer.interests[0] if volunteer.interests else '' }}"
+                   placeholder="Enter your main interest">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.querySelectorAll('.section-nav .btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-target');
+      document.querySelectorAll('.section-card').forEach(sec => sec.classList.remove('visible'));
+      document.getElementById(target).classList.add('visible');
+    });
+  });
+
+  const searchBox = document.getElementById('searchOpportunity');
+  if (searchBox) {
+    searchBox.addEventListener('keyup', function() {
+      const filter = this.value.toLowerCase();
+      document.querySelectorAll('#opportunityTable tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+      });
+    });
+  }
+</script>
+</body>
+</html>

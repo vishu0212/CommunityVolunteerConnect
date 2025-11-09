@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Volunteer Connect</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+    body { line-height: 1.6; color: #333; background-color: #f7f9fb; }
+    a { text-decoration: none; color: inherit; }
+
+    
+    header {
+      background: #2c7a7b;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    header h1 { font-size: 1.5rem; }
+    nav ul { display: flex; gap: 1.5rem; list-style: none; }
+    nav ul li a { color: white; font-weight: 500; cursor: pointer; }
+    nav ul li a:hover { text-decoration: underline; }
+    .auth-buttons { display: flex; gap: 1rem; }
+    .auth-buttons a {
+      background: white; color: #2c7a7b; padding: 0.4rem 1rem; border-radius: 4px; font-weight: 600;
+      transition: background 0.3s;
+    }
+    .auth-buttons a:hover { background: #e6f0f0; }
+
+    
+    .hero {
+      background: url('https://images.rawpixel.com/image_800/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDI0LTA2L2xhdXJhc3RlZmFubzI2Nl9oYW5kc2hha2VfaWNvbl9yZXRyb19waG90b2NvcHlfc3RpcHBsZV9lZmZlY3RfYl9hNTBlNGVjOS1jMDFkLTRiMzYtODc1ZC1lNmNjMDgwMTNhMDVfMi5qcGc.jpg') center/cover no-repeat;
+      color: white; text-align: center; padding: 6rem 2rem; position: relative;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(44, 122, 123, 0.6); z-index: 1;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 700px; margin: auto; }
+    .hero h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+    .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+    .btn { background: #fff; color: #2c7a7b; padding: 0.8rem 1.5rem; border-radius: 5px; font-weight: 600; display: inline-block; transition: background 0.3s; }
+    .btn:hover { background: #e6f0f0; }
+
+    
+    .how-it-works { padding: 4rem 2rem; background: #f0f8f8; text-align: center; }
+    .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; max-width: 800px; margin: 2rem auto 0; }
+    .step { background: #fff; padding: 1.5rem; border-radius: 8px; width: 220px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); }
+    .step h4 { color: #2c7a7b; margin-bottom: 0.5rem; }
+
+    footer { background: #1a4d4e; color: white; text-align: center; padding: 1.5rem; font-size: 0.9rem; }
+    footer a { color: #aef0f1; }
+
+   
+    .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); }
+    .modal-content {
+      background: #fff; margin: 10% auto; padding: 2rem; border-radius: 10px; width: 90%; max-width: 600px;
+      position: relative; line-height: 1.5;
+    }
+    .close-btn {
+      position: absolute; top: 15px; right: 20px; font-size: 1.5rem; font-weight: bold; color: #2c7a7b; cursor: pointer;
+    }
+    .close-btn:hover { color: #1a4d4e; }
+
+    @media (max-width: 768px) {
+      header { flex-wrap: wrap; text-align: center; }
+      nav ul { flex-wrap: wrap; justify-content: center; }
+      .auth-buttons { margin-top: 1rem; justify-content: center; width: 100%; }
+      .steps { flex-direction: column; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  
+  <header>
+    <h1>Community Volunteer Connect</h1>
+    <nav>
+      <ul>
+        <li><a href="#" class="menu-link" data-modal="homeModal">Home</a></li>
+        <li><a href="#" class="menu-link" data-modal="aboutModal">About</a></li>
+        <li><a href="#" class="menu-link" data-modal="orgModal">Organizations</a></li>
+        <li><a href="#" class="menu-link" data-modal="eventsModal">Events</a></li>
+        <li><a href="#" class="menu-link" data-modal="contactModal">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="auth-buttons">
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.signup') }}">Sign Up</a>
+    </div>
+  </header>
+
+
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Connecting Hands. Building Stronger Communities.</h2>
+      <p>Find volunteer opportunities near you and make a difference today.</p>
+      <a href="{{ url_for('auth.signup') }}" class="btn">Join as a Volunteer</a>
+    </div>
+  </section>
+
+  
+  <section class="how-it-works">
+    <h3>Get Started in 3 Simple Steps</h3>
+    <div class="steps">
+      <div class="step"><h4>1️⃣ Create Your Profile</h4><p>Sign up to share your interests and availability.</p></div>
+      <div class="step"><h4>2️⃣ Explore Opportunities</h4><p>Browse projects that align with your passions.</p></div>
+      <div class="step"><h4>3️⃣ Connect & Make Impact</h4><p>Volunteer and be part of something meaningful!</p></div>
+    </div>
+  </section>
+
+  
+  <footer>
+    <p>© 2025 Community Volunteer Connect | <a href="#">Privacy Policy</a></p>
+    <p>Follow us: 🌐 Facebook | Instagram | Twitter</p>
+  </footer>
+
+  
+  <div id="homeModal" class="modal">
+    <div class="modal-content"><span class="close-btn">&times;</span>
+      <h2>Home</h2>
+      <p>Welcome to Community Volunteer Connect! Explore volunteer opportunities and join projects that make a difference.</p>
+    </div>
+  </div>
+
+  <div id="aboutModal" class="modal">
+    <div class="modal-content"><span class="close-btn">&times;</span>
+      <h2>About</h2>
+      <p>Community Volunteer Connect brings together volunteers and organizations for positive impact.</p>
+    </div>
+  </div>
+
+  <div id="orgModal" class="modal">
+    <div class="modal-content"><span class="close-btn">&times;</span>
+      <h2>Organizations</h2>
+      <p>Discover organizations seeking volunteers. Connect with causes that align with your passions.</p>
+    </div>
+  </div>
+
+  <div id="eventsModal" class="modal">
+    <div class="modal-content"><span class="close-btn">&times;</span>
+      <h2>Events</h2>
+      <p>Check upcoming events and volunteer activities in your community.</p>
+    </div>
+  </div>
+
+  <div id="contactModal" class="modal">
+    <div class="modal-content"><span class="close-btn">&times;</span>
+      <h2>Contact</h2>
+      <p>Contact us via email or social media for questions or collaboration.</p>
+    </div>
+  </div>
+
+  
+  <script>
+    const modalLinks = document.querySelectorAll('.menu-link');
+    const modals = document.querySelectorAll('.modal');
+    const closeBtns = document.querySelectorAll('.close-btn');
+
+    modalLinks.forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const modalId = link.dataset.modal;
+        document.getElementById(modalId).style.display = 'block';
+      });
+    });
+
+    closeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.modal').style.display = 'none';
+      });
+    });
+
+    window.onclick = e => {
+      if (e.target.classList.contains('modal')) {
+        e.target.style.display = 'none';
+      }
+    };
+  </script>
+</body>
+</html>
